@@ -11,6 +11,32 @@
 
 <body>
 
+<!-- LOGIN SCREEN -->
+<section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-logo">CAREER MODE <span>LAB.</span></div>
+        <p class="auth-subtitle">YOUR CAREER. YOUR LEGACY.</p>
+
+        <div class="auth-tabs">
+            <button type="button" id="login-tab" class="active">ログイン</button>
+            <button type="button" id="signup-tab">新規登録</button>
+        </div>
+
+        <form id="auth-form">
+            <label for="auth-email">メールアドレス</label>
+            <input type="email" id="auth-email" required placeholder="example@email.com">
+
+            <label for="auth-password">パスワード</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="6文字以上">
+
+            <button type="submit" id="auth-submit">ログイン</button>
+        </form>
+
+        <p id="auth-message"></p>
+    </div>
+</section>
+
+
     <div id="app">
 
         <aside class="sidebar">
@@ -972,7 +998,7 @@
 
         </main>
     </div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
 
