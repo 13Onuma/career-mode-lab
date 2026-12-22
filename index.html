@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0e12">
+    <title>CAREER MODE LAB | キャリア管理</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CAREER MODE</h1>
+                    <span>LAB</span>
+                </div>
+            </div>
+
+            <div class="nav-label">メニュー</div>
+
+            <nav>
+                <button class="nav-item active" data-page="dashboard">
+                    <span>▦</span> ダッシュボード
+                </button>
+                <button class="nav-item" data-page="careers">
+                    <span>▣</span> キャリア管理
+                </button>
+                <button class="nav-item" data-page="seasonStats">
+                    <span>◉</span> シーズン成績
+                </button>
+                <button class="nav-item" data-page="clubLegends">
+                    <span>♛</span> 歴代ランキング
+                </button>
+                <button class="nav-item" data-page="transfer">
+                    <span>⇄</span> 獲得ルーレット
+                </button>
+                <button class="nav-item" data-page="release">
+                    <span>↗</span> 放出ルーレット
+                </button>
+                <button class="nav-item" data-page="club">
+                    <span>♙</span> マイクラブ
+                </button>
+                <button class="nav-item" data-page="challenge">
+                    <span>◇</span> チャレンジ
+                </button>
+                <button class="nav-item" data-page="history">
+                    <span>≡</span> 移籍履歴
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="nav-item" data-page="settings">
+                    <span>⚙</span> 設定
+                </button>
+                <div class="version">CAREER MODE LAB <span>v1.0</span></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="breadcrumb">
+                    CAREER MODE LAB <span>/</span>
+                    <span id="breadcrumb-page">ダッシュボード</span>
+                </div>
+                <div class="topbar-right">
+                    <span class="season-label" id="topbar-season">シーズン 01</span>
+                    <button type="button" id="next-season-button" class="next-season-button">次のシーズンへ</button>
+                    <div class="user-icon">CM</div>
+                </div>
+            </header>
+
+            <!-- 初回クラブ登録 -->
+            <section id="setup-screen" class="setup-screen">
+                <div class="setup-card">
+                    <div class="setup-tag">CAREER MODE LAB へようこそ</div>
+                    <h2>自分だけの<br><span>キャリアを始めよう。</span></h2>
+                    <p>
+                        自分だけのルールでクラブを運営しよう。<br>
+                        まずは所属するクラブを登録してください。
+                    </p>
+
+                    <form id="club-form">
+                        <label for="club-name">クラブ名</label>
+                        <input id="club-name" type="text" placeholder="例：Manchester United" required>
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="club-league">所属リーグ</label>
+                                <input id="club-league" type="text" placeholder="例：Premier League">
+                            </div>
+                            <div>
+                                <label for="club-country">国</label>
+                                <input id="club-country" type="text" placeholder="例：England">
+                            </div>
+                        </div>
+
+                        <label for="club-season">開始シーズン</label>
+                        <select id="club-season">
+                            <option value="2026/27">2026 / 27</option>
+                            <option value="2027/28">2027 / 28</option>
+                            <option value="2028/29">2028 / 29</option>
+                        </select>
+
+                        <button type="submit" class="primary-button">
+                            キャリアを開始する <span>→</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ダッシュボード -->
+            <section id="dashboard-screen" class="dashboard-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">キャリアの始まり</div>
+                        <h2>ダッシュボード<span>.</span></h2>
+                        <p>クラブの状況と次のアクションを確認しよう。</p>
+                    </div>
+                    <div class="season-badge">
+                        <span>現在のシーズン</span>
+                        <strong id="dashboard-season">2026 / 27</strong>
+                    </div>
+                </div>
+
+                <section class="club-overview">
+                    <div>
+                        <div class="eyebrow">所属クラブ</div>
+                        <h3 id="dashboard-club">所属クラブ</h3>
+                        <p id="dashboard-league">リーグ / 国</p>
+                    </div>
+                    <div class="club-mark">CM</div>
+                </section>
+
+
+
+                <div class="section-heading">
+                    <h3>移籍管理</h3>
+                    <span>選手の獲得・放出</span>
+                </div>
+
+                <div class="transfer-grid">
+                    <button class="action-card" data-page="transfer">
+                        <div class="action-icon">⇄</div>
+                        <span class="action-label">選手獲得</span>
+                        <h3>獲得ルーレット</h3>
+                        <p>ルーレットで新しい獲得選手の条件を決定する。</p>
+                        <div class="action-link">ルーレットを開始 <span>→</span></div>
+                    </button>
+
+                    <button class="action-card release-card" data-page="release">
+                        <div class="action-icon">↗</div>
+                        <span class="action-label">選手放出</span>
+                        <h3>放出ルーレット</h3>
+                        <p>所属選手から放出対象を抽選する。</p>
+                        <div class="action-link">ルーレットを開始 <span>→</span></div>
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>キャリアの進行状況</h3>
+                    <span>次の目標</span>
+                </div>
+
+                <div class="progress-card">
+                    <div>
+                        <span class="eyebrow">現在の段階</span>
+                        <h3>シーズン準備</h3>
+                        <p>クラブのルールと難易度を設定してキャリアを始めよう。</p>
+                    </div>
+                    <button class="secondary-button" data-page="challenge">
+                        チャレンジを確認 <span>→</span>
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>最近の活動</h3>
+                    <span>移籍履歴</span>
+                </div>
+
+                <div id="dashboard-recent-history" class="recent-history-list">
+                    <div class="empty-history">
+                        <div>≡</div>
+                        <strong>まだ履歴はありません</strong>
+                        <p>選手を獲得・放出すると、ここに表示されます。</p>
+                    </div>
+                </div>
+
+                <button type="button" class="secondary-button" data-page="history">
+                    すべての移籍履歴を見る →
+                </button>
+
+            </section>
+
+            <!-- キャリア管理 -->
+            <section id="careers-screen" class="careers-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">あなたのサッカー人生</div>
+                        <h2>キャリア管理<span>.</span></h2>
+                        <p>複数のキャリアを保存し、それぞれのクラブを管理しよう。</p>
+                    </div>
+
+                    <button type="button" id="new-career-button" class="primary-button">
+                        ＋ 新しいキャリア
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>進行中のキャリア</h3>
+                    <span>現在プレイ中</span>
+                </div>
+
+                <div id="active-career-container" class="career-list">
+                    <div class="empty-history">
+                        <div>▣</div>
+                        <strong>進行中のキャリアはありません</strong>
+                        <p>キャリアを作成すると、ここに表示されます。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>その他のキャリア</h3>
+                    <span>保存済みキャリア</span>
+                </div>
+
+                <div id="other-careers-container" class="career-list">
+                    <div class="empty-history">
+                        <div>▤</div>
+                        <strong>ほかのキャリアはありません</strong>
+                        <p>作成した別のキャリアはここに保存されます。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>引退したキャリア</h3>
+                    <span>完了したキャリア</span>
+                </div>
+
+                <div id="retired-careers-container" class="career-list">
+                    <div class="empty-history">
+                        <div>◇</div>
+                        <strong>引退したキャリアはありません</strong>
+                        <p>引退したキャリアはここに保存されます。</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 新しいキャリア作成画面 -->
+            <div id="career-modal" class="player-modal hidden">
+                <div class="player-modal-content">
+
+                    <div class="modal-header">
+                        <div>
+                            <div class="eyebrow">新しいキャリアを始める</div>
+                            <h2>新規キャリア作成</h2>
+                        </div>
+
+                        <button type="button" id="close-career-modal" class="modal-close">×</button>
+                    </div>
+
+                    <form id="new-career-form">
+                        <div class="player-form-grid">
+
+                            <div class="form-field full">
+                                <label for="new-career-club">クラブ名 *</label>
+                                <input id="new-career-club" type="text" placeholder="例：Real Madrid" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="new-career-league">所属リーグ</label>
+                                <input id="new-career-league" type="text" placeholder="例：La Liga">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="new-career-country">国</label>
+                                <input id="new-career-country" type="text" placeholder="例：Spain">
+                            </div>
+
+                            <div class="form-field full">
+                                <label for="new-career-season">開始シーズン</label>
+                                <select id="new-career-season">
+                                    <option value="2026/27">2026 / 27</option>
+                                    <option value="2027/28">2027 / 28</option>
+                                    <option value="2028/29">2028 / 29</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" id="cancel-career-button" class="secondary-button">
+                                キャンセル
+                            </button>
+                            <button type="submit" class="primary-button">
+                                キャリアを作成 →
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- マイクラブ -->
+            <section id="club-screen" class="club-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">チーム管理</div>
+                        <h2>マイクラブ<span>.</span></h2>
+                        <p>所属選手を管理し、クラブの戦力を把握しよう。</p>
+                    </div>
+
+                    <button id="add-player-button" class="primary-button">
+                        ＋ 選手を追加
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>チーム概要</h3>
+                    <span>現在の所属選手</span>
+                </div>
+
+                <div class="stats-grid club-stats">
+                    <div class="stat-card">
+                        <span>所属選手数</span>
+                        <strong id="club-total-players">0</strong>
+                        <small>登録済み選手</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>平均OVR</span>
+                        <strong id="club-average-ovr">--</strong>
+                        <small>チーム平均レーティング</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>平均年齢</span>
+                        <strong id="club-average-age">--</strong>
+                        <small>チーム平均年齢</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>獲得金額合計</span>
+                        <strong id="club-total-transfer-fee">€0M</strong>
+                        <small>所属選手の獲得金額</small>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>所属選手一覧</h3>
+                    <span id="club-list-count">0人の選手</span>
+                </div>
+
+                <div class="player-toolbar">
+                    <input type="search" id="player-search" placeholder="選手名・国籍で検索...">
+
+                    <select id="position-filter">
+                        <option value="ALL">すべてのポジション</option>
+                        <option value="GK">GK</option>
+                        <option value="CB">CB</option>
+                        <option value="LB">LB</option>
+                        <option value="RB">RB</option>
+                        <option value="CDM">CDM</option>
+                        <option value="CM">CM</option>
+                        <option value="CAM">CAM</option>
+                        <option value="LM">LM</option>
+                        <option value="RM">RM</option>
+                        <option value="LW">LW</option>
+                        <option value="RW">RW</option>
+                        <option value="ST">ST</option>
+                    </select>
+                </div>
+
+                <div class="player-table-wrap">
+                    <table class="player-table">
+                        <thead>
+                            <tr>
+                                <th>選手名</th>
+                                <th>ポジション</th>
+                                <th>年齢</th>
+                                <th>OVR</th>
+                                <th>POT</th>
+                                <th>国籍</th>
+                                <th>獲得金額</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="player-list"></tbody>
+                    </table>
+
+                    <div id="empty-player-message" class="empty-history">
+                        <div>♙</div>
+                        <strong>選手が登録されていません</strong>
+                        <p>「選手を追加」から所属選手を登録してください。</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 選手登録・編集画面 -->
+            <div id="player-modal" class="player-modal hidden">
+                <div class="player-modal-content">
+
+                    <div class="modal-header">
+                        <div>
+                            <div class="eyebrow">チーム管理</div>
+                            <h2 id="player-modal-title">選手を登録</h2>
+                        </div>
+                        <button type="button" id="close-player-modal" class="modal-close">×</button>
+                    </div>
+
+                    <form id="player-form">
+                        <input type="hidden" id="edit-player-id">
+
+                        <div class="player-form-grid">
+
+                            <div class="form-field full">
+                                <label for="player-name">選手名 *</label>
+                                <input id="player-name" type="text" placeholder="選手名を入力" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-age">年齢 *</label>
+                                <input id="player-age" type="number" min="15" max="60" placeholder="25" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-nationality">国籍</label>
+                                <input id="player-nationality" type="text" placeholder="例：England">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-position">ポジション</label>
+                                <select id="player-position">
+                                    <option value="">選択してください</option>
+                                    <option value="GK">GK</option>
+                                    <option value="CB">CB</option>
+                                    <option value="LB">LB</option>
+                                    <option value="RB">RB</option>
+                                    <option value="CDM">CDM</option>
+                                    <option value="CM">CM</option>
+                                    <option value="CAM">CAM</option>
+                                    <option value="LM">LM</option>
+                                    <option value="RM">RM</option>
+                                    <option value="LW">LW</option>
+                                    <option value="RW">RW</option>
+                                    <option value="ST">ST</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-ovr">OVR（総合値） *</label>
+                                <input id="player-ovr" type="number" min="1" max="99" placeholder="80" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-potential">POT（ポテンシャル）</label>
+                                <input id="player-potential" type="number" min="1" max="99" placeholder="85">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="transfer-fee">獲得金額（€M） *</label>
+                                <input id="transfer-fee" type="number" min="0" step="0.1" placeholder="例：25.0" required>
+                                <small>フリー移籍の場合は0を入力してください。</small>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-foot">利き足</label>
+                                <select id="player-foot">
+                                    <option value="Right">右足</option>
+                                    <option value="Left">左足</option>
+                                    <option value="Both">両足</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="player-height">身長（cm）</label>
+                                <input id="player-height" type="number" min="140" max="220" placeholder="180">
+                            </div>
+
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" id="cancel-player-button" class="secondary-button">
+                                キャンセル
+                            </button>
+                            <button type="submit" class="primary-button">
+                                選手を保存 →
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- 獲得ルーレット -->
+            <section id="transfer-screen" class="transfer-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">移籍管理</div>
+                        <h2>獲得ルーレット<span>.</span></h2>
+                        <p>ランダムに決まる獲得条件をクリアして、新しい選手を獲得しよう。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>難易度設定</h3>
+                    <span>追加条件の達成数を決定</span>
+                </div>
+
+                <div class="transfer-difficulty">
+                    <label for="transfer-difficulty">チャレンジ難易度</label>
+                    <select id="transfer-difficulty">
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="HARD" selected>HARD</option>
+                        <option value="EXPERT">EXPERT</option>
+                        <option value="LEGEND">LEGEND</option>
+                    </select>
+                </div>
+
+                <div class="transfer-intro">
+                    <div class="action-icon">⇄</div>
+                    <div>
+                        <h3>獲得条件を決めよう</h3>
+                        <p>必須条件1つと追加条件5つがランダムに決定されます。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>必須条件</h3>
+                    <span>必ず達成すること</span>
+                </div>
+
+                <div class="transfer-condition mandatory-condition">
+                    <div class="condition-number">必須</div>
+                    <div>
+                        <strong id="mandatory-condition">まだ抽選されていません</strong>
+                        <p>この条件は必ず満たす必要があります。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>追加条件</h3>
+                    <span>5つの条件から指定数を達成</span>
+                </div>
+
+                <div class="transfer-condition-list">
+                    <div class="transfer-condition">
+                        <div class="condition-number">01</div>
+                        <strong id="extra-condition-1">未抽選</strong>
+                        <label><input type="checkbox" class="transfer-check" disabled> 達成</label>
+                    </div>
+                    <div class="transfer-condition">
+                        <div class="condition-number">02</div>
+                        <strong id="extra-condition-2">未抽選</strong>
+                        <label><input type="checkbox" class="transfer-check" disabled> 達成</label>
+                    </div>
+                    <div class="transfer-condition">
+                        <div class="condition-number">03</div>
+                        <strong id="extra-condition-3">未抽選</strong>
+                        <label><input type="checkbox" class="transfer-check" disabled> 達成</label>
+                    </div>
+                    <div class="transfer-condition">
+                        <div class="condition-number">04</div>
+                        <strong id="extra-condition-4">未抽選</strong>
+                        <label><input type="checkbox" class="transfer-check" disabled> 達成</label>
+                    </div>
+                    <div class="transfer-condition">
+                        <div class="condition-number">05</div>
+                        <strong id="extra-condition-5">未抽選</strong>
+                        <label><input type="checkbox" class="transfer-check" disabled> 達成</label>
+                    </div>
+                </div>
+
+                <div class="transfer-progress">
+                    <div>
+                        <span>必要な追加条件達成数</span>
+                        <strong id="required-condition-count">--</strong>
+                    </div>
+                    <div>
+                        <span>現在の達成数</span>
+                        <strong id="completed-condition-count">0 / 5</strong>
+                    </div>
+                </div>
+
+                <div class="transfer-button-group">
+                    <button type="button" id="generate-transfer-button" class="primary-button transfer-generate-button">
+                        獲得条件を抽選する <span>→</span>
+                    </button>
+                    <button type="button" id="reroll-transfer-button"
+                        class="secondary-button transfer-generate-button hidden">
+                        ↻ 条件を再抽選する
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- 放出ルーレット -->
+            <section id="release-screen" class="transfer-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">移籍管理</div>
+                        <h2>放出ルーレット<span>.</span></h2>
+                        <p>強制放出と任意放出を分けて管理しよう。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>強制放出</h3>
+                    <span>移籍期間ごとに必ず実行</span>
+                </div>
+
+                <div class="transfer-intro">
+                    <div class="action-icon">↗</div>
+                    <div>
+                        <h3>夏・冬の放出ルール</h3>
+                        <p>夏は1〜4人、冬は0〜1人をランダムに抽選します。</p>
+                    </div>
+                </div>
+
+                <div class="transfer-difficulty">
+                    <label for="release-period">移籍期間</label>
+                    <select id="release-period">
+                        <option value="summer">夏の移籍期間</option>
+                        <option value="winter">冬の移籍期間</option>
+                    </select>
+                </div>
+
+                <div class="transfer-condition">
+                    <div>
+                        <strong id="release-period-title">夏の強制放出</strong>
+                        <p id="release-period-description">1〜4人を抽選します。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>抽選結果</h3>
+                    <span id="release-draw-count">未抽選</span>
+                </div>
+
+                <div id="release-candidates" class="transfer-condition-list">
+                    <div class="empty-history">
+                        <div>↗</div>
+                        <strong>まだ抽選されていません</strong>
+                        <p>抽選ボタンを押して放出対象を決定してください。</p>
+                    </div>
+                </div>
+
+                <div class="transfer-progress">
+                    <div>
+                        <span>拒否権</span>
+                        <strong id="release-refusal-status">未使用</strong>
+                    </div>
+                    <div>
+                        <span>放出人数</span>
+                        <strong id="release-selected-count">0人</strong>
+                    </div>
+                </div>
+
+                <div class="transfer-button-group">
+                    <button type="button" id="draw-release-button" class="primary-button transfer-generate-button">
+                        強制放出を抽選する →
+                    </button>
+                    <button type="button" id="confirm-release-button"
+                        class="primary-button transfer-generate-button hidden">
+                        放出を確定する →
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>任意放出</h3>
+                    <span>自分で選手を選択</span>
+                </div>
+
+                <div class="transfer-intro">
+                    <div class="action-icon">＋</div>
+                    <div>
+                        <h3>追加で選手を放出する</h3>
+                        <p>強制放出とは別に、任意で選手を選んで放出できます。</p>
+                    </div>
+                </div>
+
+                <div id="optional-release-players" class="transfer-condition-list">
+                    <div class="empty-history">
+                        <strong>選手一覧を読み込み中</strong>
+                    </div>
+                </div>
+
+                <div class="transfer-progress">
+                    <div>
+                        <span>選択人数</span>
+                        <strong id="optional-release-count">0人</strong>
+                    </div>
+                    <div>
+                        <span>選択可能人数</span>
+                        <strong id="optional-release-limit">2〜5人</strong>
+                    </div>
+                </div>
+
+                <button type="button" id="confirm-optional-release-button"
+                    class="primary-button transfer-generate-button">
+                    任意放出を確定する →
+                </button>
+
+            </section>
+            <!-- シーズン成績 -->
+            <section id="season-stats-screen" class="season-stats-screen hidden">
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">SEASON PERFORMANCE</div>
+                        <h2>シーズン成績<span>.</span></h2>
+                        <p>シーズンごとのチーム成績と選手の活躍を記録しよう。</p>
+                    </div>
+                </div>
+
+                <div id="season-stats-content">
+                    <div class="empty-history">
+                        <strong>成績データを読み込み中</strong>
+                    </div>
+                </div>
+            </section>
+            <!-- CLUB LEGENDS -->
+<section id="club-legends-screen" class="club-legends-screen hidden">
+
+    <div class="welcome-area">
+        <div>
+            <div class="eyebrow">CLUB HISTORY</div>
+            <h2>CLUB LEGENDS<span>.</span></h2>
+            <p>クラブの歴史に名を刻んだ選手たちの歴代ランキング。</p>
+        </div>
+    </div>
+
+    <div class="club-legends-intro">
+        <div>
+            <span class="eyebrow">ALL TIME RECORDS</span>
+            <h3>歴代クラブランキング</h3>
+            <p>シーズン成績から自動で集計されます。</p>
+        </div>
+    </div>
+
+    <div class="club-legends-grid">
+
+        <div class="legend-ranking-card">
+            <h3>⚽ 歴代ゴールランキング</h3>
+            <div id="legend-goals-ranking"></div>
+        </div>
+
+        <div class="legend-ranking-card">
+            <h3>🎯 歴代アシストランキング</h3>
+            <div id="legend-assists-ranking"></div>
+        </div>
+
+        <div class="legend-ranking-card">
+            <h3>⭐ 平均評価ランキング</h3>
+            <div id="legend-rating-ranking"></div>
+        </div>
+
+        <div class="legend-ranking-card">
+            <h3>👕 通算出場ランキング</h3>
+            <div id="legend-appearances-ranking"></div>
+        </div>
+
+        <div class="legend-ranking-card">
+            <h3>🏆 在籍シーズン年数ランキング</h3>
+            <div id="legend-seasons-ranking"></div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SETTINGS -->
+<section id="settings-screen" class="settings-screen hidden">
+
+    <div class="welcome-area">
+        <div>
+            <div class="eyebrow">SYSTEM CONFIGURATION</div>
+            <h2>SETTINGS<span>.</span></h2>
+            <p>CAREER MODE LABの設定とデータ管理。</p>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <div class="settings-section-header">
+            <span class="eyebrow">DATA MANAGEMENT</span>
+            <h3>データ管理</h3>
+            <p>大切なキャリアデータをバックアップ・復元できます。</p>
+        </div>
+
+        <div class="settings-grid">
+
+            <div class="settings-card">
+                <div class="settings-card-icon">↓</div>
+                <h3>データバックアップ</h3>
+                <p>全キャリア・選手・成績・移籍履歴などをファイルに保存します。</p>
+                <button type="button" id="backup-data-button">
+                    バックアップを作成
+                </button>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-icon">↑</div>
+                <h3>データ復元</h3>
+                <p>以前作成したバックアップファイルからデータを復元します。</p>
+                <input type="file" id="restore-data-file" accept=".json,application/json" hidden>
+                <button type="button" id="restore-data-button">
+                    バックアップを読み込む
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+            <!-- 移籍履歴 -->
+            <section id="history-screen" class="history-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">TRANSFER RECORDS</div>
+                        <h2>移籍履歴<span>.</span></h2>
+                        <p>これまでの選手獲得・放出の記録を確認できます。</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid history-stats">
+                    <div class="stat-card">
+                        <span>総移籍件数</span>
+                        <strong id="history-total-count">0</strong>
+                        <small>獲得・放出の合計</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>獲得人数</span>
+                        <strong id="history-transfer-count">0</strong>
+                        <small>獲得ルーレット</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>強制放出</span>
+                        <strong id="history-forced-count">0</strong>
+                        <small>ルーレットによる放出</small>
+                    </div>
+                    <div class="stat-card">
+                        <span>任意放出</span>
+                        <strong id="history-optional-count">0</strong>
+                        <small>自分で選んだ放出</small>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>移籍記録一覧</h3>
+                    <span id="history-list-count">0件の記録</span>
+                </div>
+
+                <div class="history-toolbar">
+                    <input type="search" id="history-search" placeholder="選手名で検索...">
+
+                    <select id="history-type-filter">
+                        <option value="ALL">すべての履歴</option>
+                        <option value="獲得">選手獲得</option>
+                        <option value="強制放出">強制放出</option>
+                        <option value="任意放出">任意放出</option>
+                    </select>
+
+                    <select id="history-season-filter">
+                        <option value="ALL">すべてのシーズン</option>
+                    </select>
+                </div>
+
+                <div id="history-list" class="history-list">
+                    <div class="empty-history">
+                        <div>≡</div>
+                        <strong>まだ移籍履歴はありません</strong>
+                        <p>選手を獲得・放出すると、ここに記録されます。</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ミッション -->
+            <section id="challenge-screen" class="challenge-screen hidden">
+
+                <div class="welcome-area">
+                    <div>
+                        <div class="eyebrow">CAREER CHALLENGE</div>
+                        <h2>ミッション<span>.</span></h2>
+                        <p>特別なミッションに挑戦して、次のシーズンの特典を獲得しよう。</p>
+                    </div>
+                </div>
+
+                <div class="mission-reward-banner">
+                    <div class="eyebrow">MISSION REWARD</div>
+                    <h3>次シーズンの特別獲得権</h3>
+                    <p>ミッション達成で、次のシーズンに獲得する選手1人を完全自由に選択できる。</p>
+                </div>
+
+                <div class="section-heading">
+                    <h3>ミッションを作成</h3>
+                    <span>新しい挑戦を開始</span>
+                </div>
+
+                <div class="mission-create-panel">
+                    <div class="form-field">
+                        <label for="mission-type">ミッションの種類</label>
+                        <select id="mission-type">
+                            <option value="acquisition">選手獲得ミッション</option>
+                            <option value="release">選手放出ミッション</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="mission-difficulty">難易度</label>
+                        <select id="mission-difficulty">
+                            <option value="NORMAL">NORMAL</option>
+                            <option value="HARD" selected>HARD</option>
+                            <option value="EXPERT">EXPERT</option>
+                            <option value="LEGEND">LEGEND</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="generate-mission-button" class="primary-button">
+                        ミッションを抽選する →
+                    </button>
+                </div>
+
+                <div class="section-heading">
+                    <h3>挑戦中のミッション</h3>
+                    <span id="active-mission-count">0件</span>
+                </div>
+
+                <div id="active-missions-list" class="mission-list">
+                    <div class="empty-history">
+                        <div>◇</div>
+                        <strong>挑戦中のミッションはありません</strong>
+                        <p>新しいミッションを抽選して挑戦しよう。</p>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>ミッション履歴</h3>
+                    <span id="mission-history-count">0件</span>
+                </div>
+
+                <div id="mission-history-list" class="mission-list">
+                    <div class="empty-history">
+                        <div>≡</div>
+                        <strong>ミッション履歴はありません</strong>
+                        <p>達成・失敗したミッションがここに記録されます。</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- その他の画面 -->
+            <section id="other-screen" class="other-screen hidden">
+                <div class="eyebrow">CAREER MODE LAB</div>
+                <h2 id="other-title">準備中<span>.</span></h2>
+                <p>この機能はこれから実装していきます。</p>
+                <button class="secondary-button" data-page="dashboard">
+                    ← ダッシュボードに戻る
+                </button>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
