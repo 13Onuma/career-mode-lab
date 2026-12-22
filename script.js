@@ -1,4 +1,178 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // ========================================
+// SUPABASE 接続設定
+// ========================================
+
+const SUPABASE_URL = "https://rqdgbxphepbhhtymnvvm.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_2siLtC5Z6YjExT7IQaEhlw_uTiwqcoY";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+// ========================================
+// クラウド同期設定
+// ========================================
+
+let cloudSyncReady = false;
+let cloudSaveTimer = null;
+
+function scheduleCloudSave() {
+    if (!cloudSyncReady) return;
+
+    clearTimeout(cloudSaveTimer);
+
+    cloudSaveTimer = setTimeout(() => {
+        saveCareerDataToCloud();
+    }, 1500);
+}
+
+// ========================================
+// クラウドへのデータ保存
+// ========================================
+
+
+async function saveCareerDataToCloud() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user || !careerData) return false;
+
+        const { error } = await supabaseClient
+            .from("career_mode_data")
+            .upsert({
+                user_id: user.id,
+                data: {
+                    careers: careerData
+                },
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "user_id"
+            });
+
+        if (error) throw error;
+
+        console.log("クラウド保存成功");
+        return true;
+
+    } catch (error) {
+        console.error("クラウド保存エラー:", error);
+        return false;
+    }
+}
+
+
+
+
+// ========================================
+// SUPABASE 認証機能
+// ========================================
+
+const authScreen = document.getElementById("auth-screen");
+const authForm = document.getElementById("auth-form");
+const authEmail = document.getElementById("auth-email");
+const authPassword = document.getElementById("auth-password");
+const authSubmit = document.getElementById("auth-submit");
+const authMessage = document.getElementById("auth-message");
+const loginTab = document.getElementById("login-tab");
+const signupTab = document.getElementById("signup-tab");
+
+let authMode = "login";
+
+// ログイン・新規登録の切り替え
+function setAuthMode(mode) {
+    authMode = mode;
+
+    loginTab.classList.toggle("active", mode === "login");
+    signupTab.classList.toggle("active", mode === "signup");
+
+    authSubmit.textContent =
+        mode === "login" ? "ログイン" : "アカウントを作成";
+
+    authMessage.textContent = "";
+}
+
+loginTab.addEventListener("click", () => {
+    setAuthMode("login");
+});
+
+signupTab.addEventListener("click", () => {
+    setAuthMode("signup");
+});
+
+// ログイン・新規登録の実行
+authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    authSubmit.disabled = true;
+    authMessage.textContent = "認証中...";
+
+    try {
+        let result;
+
+        if (authMode === "login") {
+            result = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+        } else {
+            result = await supabaseClient.auth.signUp({
+                email,
+                password
+            });
+        }
+
+        if (result.error) {
+            throw result.error;
+        }
+
+        if (authMode === "signup" && !result.data.session) {
+            authMessage.textContent =
+                "登録しました！メールを確認して認証を完了してください。";
+        } else {
+            authMessage.textContent = "認証に成功しました！";
+            authMessage.textContent = "認証に成功しました！";
+
+await initializeCloudSync();
+
+authScreen.classList.add("hidden");
+        }
+
+    } catch (error) {
+        console.error("認証エラー:", error);
+        authMessage.textContent = error.message;
+    } finally {
+        authSubmit.disabled = false;
+    }
+});
+
+// 既存ログイン状態の確認
+async function checkAuthSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error("セッション確認エラー:", error);
+        return;
+    }
+
+    if (data.session) {
+    await initializeCloudSync();
+    authScreen.classList.add("hidden");
+}
+}
+
+checkAuthSession();
+
 
     /* ========================================
        01. データ保存・共通処理
@@ -138,14 +312,104 @@ document.addEventListener("DOMContentLoaded", () => {
         return activeCareer?.status === "retired";
     }
 
-    function saveCareers() {
-        if (activeCareer) {
-            activeCareer.players = players;
-            careerData.activeCareerId = activeCareer.id;
+// ========================================
+// 初回クラウド同期
+// ========================================
+
+async function initializeCloudSync() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+        if (!user) return;
+
+        const { data: cloudData, error: fetchError } =
+            await supabaseClient
+                .from("career_mode_data")
+                .select("user_id, data, updated_at")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (fetchError) throw fetchError;
+
+        // クラウドにデータがない場合
+        // 現在のPCのデータを初回保存する
+        if (!cloudData) {
+            const saved = await saveCareerDataToCloud();
+
+if (!saved) {
+    throw new Error("初回クラウド保存に失敗しました。");
+}
+
+cloudSyncReady = true;
+            console.log("初回クラウド保存完了");
+            return;
         }
 
-        return saveData(CAREERS_KEY, careerData);
+      
+// クラウドに既存データがある場合
+cloudSyncReady = false;
+
+const remoteCareerData = cloudData.data?.careers;
+
+if (
+    !remoteCareerData ||
+    !Array.isArray(remoteCareerData.careers)
+) {
+    throw new Error("クラウドのデータ形式が正しくありません。");
+}
+
+const shouldDownload = confirm(
+    "クラウドに既存のキャリアデータがあります。\n\n" +
+    "クラウドのデータをこの端末に読み込みますか？\n\n" +
+    "※ 読み込むと、この端末の現在のデータは置き換わります。"
+);
+
+if (shouldDownload) {
+    careerData = remoteCareerData;
+
+    if (!saveData(CAREERS_KEY, careerData)) {
+        throw new Error("ローカルへの保存に失敗しました。");
     }
+
+    activateCareer(careerData.activeCareerId);
+
+    cloudSyncReady = true;
+
+    console.log("クラウドデータの読み込み完了");
+} else {
+    console.log("クラウド同期は保留中です。");
+}
+
+
+    } catch (error) {
+        cloudSyncReady = false;
+        console.error("初回同期エラー:", error);
+        alert("クラウド同期の準備に失敗しました。Consoleを確認してください。");
+    }
+}
+
+
+    
+function saveCareers() {
+    if (activeCareer) {
+        activeCareer.players = players;
+        careerData.activeCareerId = activeCareer.id;
+    }
+
+    const saved = saveData(CAREERS_KEY, careerData);
+
+    // ローカル保存に成功した場合のみクラウド保存を予約
+    if (saved && cloudSyncReady) {
+        scheduleCloudSave();
+    }
+
+    return saved;
+}
+
 
 /* ========================================
    SETTINGS - DATA BACKUP
