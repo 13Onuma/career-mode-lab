@@ -650,6 +650,51 @@ function getNextSeasonLabel(season) {
 
     return `${nextYear}/${String((nextYear + 1) % 100).padStart(2, "0")}`;
 }
+// シーズンの開始年を取得
+function getSeasonStartYear(season) {
+    const match = String(season || "").match(/^(\d{4})\/(\d{2}|\d{4})$/);
+
+    if (!match) return null;
+
+    return Number(match[1]);
+}
+
+
+// 選手の現在年齢を計算
+function calculatePlayerAge(player, currentSeason) {
+    const currentYear = getSeasonStartYear(currentSeason);
+
+    if (currentYear === null) {
+        return Number(player.age) || 0;
+    }
+
+    // 基準情報がない既存選手は現在の年齢を基準にする
+    if (
+        player.baseAge === undefined ||
+        player.baseSeason === undefined ||
+        getSeasonStartYear(player.baseSeason) === null
+    ) {
+        player.baseAge = Number(player.age) || 0;
+        player.baseSeason = currentSeason;
+    }
+
+    const baseYear = getSeasonStartYear(player.baseSeason);
+
+    return Math.max(
+        0,
+        Number(player.baseAge) + (currentYear - baseYear)
+    );
+}
+
+
+// 全選手の年齢を更新
+function updatePlayersAge() {
+    if (!activeCareer) return;
+
+    players.forEach(player => {
+        player.age = calculatePlayerAge(player, activeCareer.season);
+    });
+}
 
 function advanceToNextSeason() {
     if (!activeCareer) {
@@ -669,15 +714,22 @@ function advanceToNextSeason() {
         return;
     }
 
-    activeCareer.season = nextSeason;
-    club = activeCareer;
+   
+// 既存選手の基準年齢を記録
+updatePlayersAge();
 
-    if (!saveCareers()) return;
+activeCareer.season = nextSeason;
+club = activeCareer;
 
-    syncOldData();
-    displayClub();
+// 新シーズンの年齢に更新
+updatePlayersAge();
 
-    alert(`${nextSeason} シーズンへ移行しました！`);
+if (!saveCareers()) return;
+
+syncOldData();
+displayClub();
+
+alert(`${nextSeason} シーズンへ移行しました！`);
 }
 
 document.getElementById("next-season-button")?.addEventListener("click", advanceToNextSeason);
@@ -795,12 +847,64 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
 
         const allHistory = getAllHistory();
 
+        
+
         const typeFilter =
             document.getElementById("history-type-filter")?.value || "ALL";
 
         const seasonFilter =
             document.getElementById("history-season-filter")?.value || "ALL";
+// シーズン別の移籍金額集計
+const financeHistory = seasonFilter === "ALL"
+    ? allHistory
+    : allHistory.filter(item => item.season === seasonFilter);
 
+const totalAcquisition = financeHistory
+    .filter(item => item.type === "獲得")
+    .reduce((sum, item) => sum + Number(item.transferFee || 0), 0);
+
+const totalSales = financeHistory
+    .filter(item => item.type !== "獲得")
+    .reduce((sum, item) => sum + Number(item.transferFee || 0), 0);
+
+const financeSummary = document.getElementById("history-finance-summary");
+
+const netBalance = totalSales - totalAcquisition;
+
+const financeHTML = `
+    <div class="history-finance-card">
+        <div class="history-finance-label">合計獲得金額</div>
+        <div class="history-finance-value acquisition">
+            ${formatMoney(totalAcquisition)}
+        </div>
+    </div>
+
+    <div class="history-finance-card">
+        <div class="history-finance-label">合計売却金額</div>
+        <div class="history-finance-value sales">
+            ${formatMoney(totalSales)}
+        </div>
+    </div>
+
+    <div class="history-finance-card">
+        <div class="history-finance-label">移籍収支</div>
+        <div class="history-finance-value ${netBalance >= 0 ? "sales" : "acquisition"}">
+            ${netBalance > 0 ? "+" : ""}${formatMoney(netBalance)}
+        </div>
+        <div class="history-finance-label">
+            ${netBalance >= 0 ? "黒字" : "赤字"}
+        </div>
+    </div>
+`;
+
+if (financeSummary) {
+    financeSummary.innerHTML = financeHTML;
+} else {
+    historyList.insertAdjacentHTML(
+        "beforebegin",
+        `<div id="history-finance-summary">${financeHTML}</div>`
+    );
+}
         const keyword =
             document.getElementById("history-search")?.value.trim().toLowerCase() || "";
 
@@ -874,10 +978,44 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
                 </div>
             `;
         } else {
-            historyList.innerHTML = filtered
-                .map(item => createHistoryCard(item))
-                .join("");
-        }
+    const acquiredPlayers = filtered.filter(
+        item => item.type === "獲得"
+    );
+
+    const soldPlayers = filtered.filter(
+        item => item.type !== "獲得"
+    );
+
+    historyList.innerHTML = `
+        <div class="history-group">
+            <div class="history-group-header">
+                <h3>獲得選手</h3>
+                <span>${acquiredPlayers.length}名</span>
+            </div>
+
+            <div class="history-group-list">
+                ${acquiredPlayers.length
+                    ? acquiredPlayers.map(item => createHistoryCard(item)).join("")
+                    : `<p class="empty-history">獲得選手はいません。</p>`
+                }
+            </div>
+        </div>
+
+        <div class="history-group">
+            <div class="history-group-header">
+                <h3>売却・放出選手</h3>
+                <span>${soldPlayers.length}名</span>
+            </div>
+
+            <div class="history-group-list">
+                ${soldPlayers.length
+                    ? soldPlayers.map(item => createHistoryCard(item)).join("")
+                    : `<p class="empty-history">売却・放出選手はいません。</p>`
+                }
+            </div>
+        </div>
+    `;
+}
 
         renderDashboardRecentHistory();
     }
@@ -1457,28 +1595,114 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
         setText("dashboard-player-count", String(count).padStart(2, "0"));
         setText("club-list-count", `${count}人の選手`);
     }
+// 選手の通算成績を取得
+function getPlayerCareerStats(player) {
+    const seasons = loadSeasonStats();
 
-    function renderPlayers() {
-        if (!playerList) return;
+    const records = seasons.flatMap(season =>
+        (Array.isArray(season.players) ? season.players : [])
+            .filter(record => {
+                if (record.clubPlayerId) {
+                    return String(record.clubPlayerId) === String(player.id);
+                }
 
-        const keyword = searchInput?.value.trim().toLowerCase() || "";
-        const position = positionFilter?.value || "ALL";
-        const readonly = isRetired();
+                // 旧データなどIDがない場合は選手名で照合
+                return record.name === player.name;
+            })
+    );
 
-        const filteredPlayers = players.filter(player => {
-            const name = String(player.name || "").toLowerCase();
-            const nationality = String(player.nationality || "").toLowerCase();
+    const total = key => records.reduce(
+        (sum, record) => sum + (Number(record[key]) || 0),
+        0
+    );
 
-            const matchesKeyword =
-                name.includes(keyword) || nationality.includes(keyword);
+    const ratingRecords = records.filter(
+        record => Number(record.mvps) > 0
+    );
 
-            const matchesPosition =
-                position === "ALL" || player.position === position;
+    const averageRating = ratingRecords.length
+        ? ratingRecords.reduce(
+            (sum, record) => sum + Number(record.mvps), 0
+        ) / ratingRecords.length
+        : 0;
 
-            return matchesKeyword && matchesPosition;
-        });
+    return {
+        appearances: total("appearances"),
+        goals: total("goals"),
+        assists: total("assists"),
+        cleanSheets: total("cleanSheets"),
+        averageRating
+    };
+}
 
-        playerList.innerHTML = filteredPlayers.map(player => `
+
+// 通算成績の表示
+function renderPlayerCareerStats(player) {
+    const stats = getPlayerCareerStats(player);
+
+    return `
+        <div class="player-career-stats">
+            <span>通算 ${stats.appearances}試合</span>
+            <span>${stats.goals}G</span>
+            <span>${stats.assists}A</span>
+            <span>CS ${stats.cleanSheets}</span>
+            <span>評価 ${stats.averageRating
+                ? stats.averageRating.toFixed(1)
+                : "--"}</span>
+        </div>
+    `;
+}
+function renderPlayers() {
+    if (!playerList) return;
+
+    const keyword = searchInput?.value.trim().toLowerCase() || "";
+    const position = positionFilter?.value || "ALL";
+    const readonly = isRetired();
+
+    const positionGroups = [
+    { name: "GOALKEEPERS", label: "GK", positions: ["GK"] },
+    { name: "DEFENDERS", label: "DF", positions: ["CB", "LB", "RB", "LWB", "RWB"] },
+    { name: "MIDFIELDERS", label: "MF", positions: ["CDM", "CM", "CAM", "LM", "RM"] },
+    { name: "FORWARDS", label: "FW", positions: ["LW", "RW", "ST", "CF"] }
+];
+
+
+    const filteredPlayers = players.filter(player => {
+        const name = String(player.name || "").toLowerCase();
+        const nationality = String(player.nationality || "").toLowerCase();
+
+        const matchesKeyword =
+            name.includes(keyword) || nationality.includes(keyword);
+
+        const matchesPosition =
+            position === "ALL" || player.position === position;
+
+        return matchesKeyword && matchesPosition;
+    });
+
+    let html = "";
+
+    positionGroups.forEach(group => {
+        const groupPlayers = filteredPlayers.filter(player =>
+            group.positions.includes(String(player.position || "").toUpperCase())
+        );
+
+        if (groupPlayers.length === 0) return;
+
+        html += `
+            <tr class="position-group-row">
+                <td colspan="8">
+                    <div class="position-group-header">
+                        <span class="position-group-name">${group.name}</span>
+                        <span class="position-group-count">
+                            ${group.label} / ${groupPlayers.length} PLAYERS
+                        </span>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        html += groupPlayers.map(player => `
             <tr>
                 <td>
                     <div class="player-name-cell">
@@ -1487,18 +1711,18 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
                         </div>
                         <div>
                             <div class="player-name">${escapeHTML(player.name)}</div>
-                            <div class="player-nationality">${escapeHTML(player.nationality || "不明")}</div>
+                            ${player.youth ? '<span class="youth-tag">YOUTH</span>' : ""}
+                            
+                            ${renderPlayerCareerStats(player)}
                         </div>
                     </div>
                 </td>
-
                 <td><span class="position-badge">${escapeHTML(player.position || "--")}</span></td>
                 <td>${escapeHTML(player.age)}</td>
                 <td><span class="rating-badge">${escapeHTML(player.ovr)}</span></td>
                 <td class="potential-value">${player.potential ? escapeHTML(player.potential) : "--"}</td>
                 <td>${escapeHTML(player.nationality || "--")}</td>
                 <td class="market-value">${formatMoney(player.transferFee)}</td>
-
                 <td>
                     <div class="player-actions">
                         ${readonly ? "" : `
@@ -1509,22 +1733,76 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
                 </td>
             </tr>
         `).join("");
+    });
 
-        if (emptyMessage) {
-            emptyMessage.classList.toggle("hidden", filteredPlayers.length > 0);
+    // 分類外のポジションも表示
+    const otherPlayers = filteredPlayers.filter(player =>
+        !positionGroups.some(group =>
+            group.positions.includes(String(player.position || "").toUpperCase())
+        )
+    );
 
-            const message = emptyMessage.querySelector("p");
+    if (otherPlayers.length > 0) {
+        html += `
+            <tr class="position-group-row">
+                <td colspan="8">
+                    <div class="position-group-header">
+                        <span class="position-group-name">OTHER POSITIONS</span>
+                        <span class="position-group-count">${otherPlayers.length} PLAYERS</span>
+                    </div>
+                </td>
+            </tr>
+        `;
 
-            if (message) {
-                message.textContent = players.length === 0
-                    ? "まだ選手が登録されていません。選手を追加してください。"
-                    : "条件に一致する選手が見つかりません。";
-            }
-        }
+        html += otherPlayers.map(player => `
+            <tr>
+                <td>
+                    <div class="player-name-cell">
+                        <div class="player-avatar">${escapeHTML(player.position || "--")}</div>
+                        <div>
+                            <div class="player-name">${escapeHTML(player.name)}</div>
+                            ${player.youth ? '<span class="youth-tag">YOUTH</span>' : ""}
 
-        updatePlayerStats();
+                            ${renderPlayerCareerStats(player)}
+                        </div>
+                    </div>
+                </td>
+                <td><span class="position-badge">${escapeHTML(player.position || "--")}</span></td>
+                <td>${escapeHTML(player.age)}</td>
+                <td><span class="rating-badge">${escapeHTML(player.ovr)}</span></td>
+                <td class="potential-value">${player.potential ? escapeHTML(player.potential) : "--"}</td>
+                <td>${escapeHTML(player.nationality || "--")}</td>
+                <td class="market-value">${formatMoney(player.transferFee)}</td>
+                <td>
+                    <div class="player-actions">
+                        ${readonly ? "" : `
+                            <button class="player-edit" data-edit-id="${escapeHTML(player.id)}" title="編集">✎</button>
+                            <button class="player-delete" data-delete-id="${escapeHTML(player.id)}" title="削除">×</button>
+                        `}
+                    </div>
+                </td>
+            </tr>
+        `).join("");
     }
 
+    playerList.innerHTML = html;
+
+    if (emptyMessage) {
+        emptyMessage.classList.toggle("hidden", filteredPlayers.length > 0);
+
+        const message = emptyMessage.querySelector("p");
+
+        if (message) {
+            message.textContent = players.length === 0
+                ? "まだ選手が登録されていません。選手を追加してください。"
+                : "条件に一致する選手が見つかりません。";
+        }
+    }
+
+    updatePlayerStats();
+}
+
+   
     if (searchInput) {
         searchInput.addEventListener("input", renderPlayers);
     }
@@ -1574,6 +1852,7 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
         }
 
         playerForm.reset();
+        document.getElementById("player-youth").checked = false;
 
         if (player) {
             transferRegistrationMode = false;
@@ -1584,6 +1863,7 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
             document.getElementById("player-name").value = player.name;
             document.getElementById("player-age").value = player.age;
             document.getElementById("player-nationality").value = player.nationality || "";
+            document.getElementById("player-youth").checked = !!player.youth;
             document.getElementById("player-position").value = player.position || "";
             document.getElementById("player-ovr").value = player.ovr;
             document.getElementById("player-potential").value = player.potential || "";
@@ -1684,20 +1964,30 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
                 )) return;
             }
 
-            const player = {
-                id: id || createId(),
-                name: playerName,
-                age: Number(document.getElementById("player-age").value),
-                nationality: document.getElementById("player-nationality").value.trim(),
-                position: document.getElementById("player-position").value,
-                ovr: Number(document.getElementById("player-ovr").value),
-                potential:
-                    Number(document.getElementById("player-potential").value) ||
-                    Number(document.getElementById("player-ovr").value),
-                transferFee,
-                foot: document.getElementById("player-foot").value,
-                height: Number(document.getElementById("player-height").value) || null
-            };
+           const currentAge = Number(
+    document.getElementById("player-age").value
+);
+
+const player = {
+    id: id || createId(),
+    name: playerName,
+    age: currentAge,
+
+    // 年齢自動更新用の基準情報
+    baseAge: currentAge,
+    baseSeason: activeCareer?.season || club?.season || "",
+
+    nationality: document.getElementById("player-nationality").value.trim(),
+    youth: document.getElementById("player-youth").checked,
+    position: document.getElementById("player-position").value,
+    ovr: Number(document.getElementById("player-ovr").value),
+    potential:
+        Number(document.getElementById("player-potential").value) ||
+        Number(document.getElementById("player-ovr").value),
+    transferFee,
+    foot: document.getElementById("player-foot").value,
+    height: Number(document.getElementById("player-height").value) || null
+};
 
             // 獲得ルーレット経由の登録
             if (wasTransferRegistration && !id) {
@@ -1719,6 +2009,38 @@ document.getElementById("next-season-button")?.addEventListener("click", advance
                 const previousHistory = [...(activeCareer.transferHistory || [])];
 
                 players.push(player);
+                // 現在のシーズン成績にも新加入選手を追加
+const seasonRecords = loadSeasonStats();
+
+const currentSeasonStats = seasonRecords.find(
+    season => String(season.name) === String(activeCareer.season)
+);
+
+if (currentSeasonStats) {
+    if (!Array.isArray(currentSeasonStats.players)) {
+        currentSeasonStats.players = [];
+    }
+
+    const alreadyAdded = currentSeasonStats.players.some(
+        record => String(record.clubPlayerId) === String(player.id)
+    );
+
+    if (!alreadyAdded) {
+        currentSeasonStats.players.push({
+            id: createId(),
+            clubPlayerId: player.id,
+            name: player.name,
+            position: player.position || "",
+            appearances: 0,
+            goals: 0,
+            assists: 0,
+            cleanSheets: 0,
+            mvps: 0
+        });
+
+        saveSeasonStats(seasonRecords);
+    }
+}
 
                 mission.acquired = true;
                 mission.acquiredAt = new Date().toISOString();
@@ -3904,8 +4226,61 @@ function renderSeasonStats() {
             ?.addEventListener("click", openSeasonStatsForm);
         return;
     }
+    // 歴代MVPの受賞履歴を集計
+    const mvpRecords = seasons
+        .filter(season => season.mvpPlayerName)
+        .map(season => ({
+            name: season.mvpPlayerName,
+            playerId: season.mvpPlayerId || null,
+            season: season.name,
+            comment: season.mvpComment || ""
+        }));
 
+    // 選手ごとの受賞回数を集計
+    const mvpCounts = {};
+
+    mvpRecords.forEach(record => {
+        const key = record.playerId
+            ? `id-${record.playerId}`
+            : `name-${record.name}`;
+
+        mvpCounts[key] = (mvpCounts[key] || 0) + 1;
+    });
     container.innerHTML = `
+            <div class="season-mvp-history">
+            <div class="season-mvp-history-header">
+                <span>🏆</span>
+                <h3>歴代シーズンMVP</h3>
+            </div>
+
+            ${mvpRecords.length === 0
+                ? `<p class="empty-history">まだMVP受賞者はいません。</p>`
+                : `
+                    <div class="season-mvp-history-list">
+                        ${mvpRecords.slice().reverse().map(record => {
+                            const key = record.playerId
+                                ? `id-${record.playerId}`
+                                : `name-${record.name}`;
+
+                            return `
+                                <div class="season-mvp-history-item">
+                                    <div>
+                                        <span class="season-mvp-history-season">
+                                            ${escapeHTML(record.season)}
+                                        </span>
+                                        <strong>${escapeHTML(record.name)}</strong>
+                                        <p>${escapeHTML(record.comment || "選出理由なし")}</p>
+                                    </div>
+                                    <span class="season-mvp-count">
+                                        ${mvpCounts[key]}回受賞
+                                    </span>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                `
+            }
+        </div>
         <div class="season-stats-header">
             <h3>保存済みシーズン</h3>
             <button class="primary-btn" id="add-season-stats-btn">
@@ -3955,6 +4330,7 @@ function renderSeasonStats() {
             });
         });
 }
+
 
 function openSeasonStatsForm() {
     const container = document.getElementById("season-stats-content");
@@ -4012,6 +4388,19 @@ function openSeasonStatsForm() {
 
             const seasons = loadSeasonStats();
 
+            // マイクラブの所属選手を自動登録
+            const seasonPlayers = players.map(player => ({
+                id: createId(),
+                clubPlayerId: player.id,
+                name: player.name,
+                position: player.position || "",
+                appearances: 0,
+                goals: 0,
+                assists: 0,
+                cleanSheets: 0,
+                mvps: 0
+            }));
+
             seasons.push({
                 id: createId(),
                 name,
@@ -4023,7 +4412,7 @@ function openSeasonStatsForm() {
                 goalsAgainst: Number(document.getElementById("season-goals-against").value) || 0,
                 position: Number(document.getElementById("season-position").value) || 0,
                 titles: document.getElementById("season-titles").value.trim(),
-                players: []
+                players: seasonPlayers
             });
 
             saveSeasonStats(seasons);
@@ -4031,6 +4420,8 @@ function openSeasonStatsForm() {
         });
 }
 
+
+// シーズン詳細
 // シーズン詳細
 function showSeasonStatsDetail(index) {
     const seasons = loadSeasonStats();
@@ -4043,18 +4434,110 @@ function showSeasonStatsDetail(index) {
 
     const players = season.players;
 
-    const topScorers = [...players]
-        .sort((a, b) => (b.goals || 0) - (a.goals || 0));
+   const topScorers = [...players]
+    .filter(player => Number(player.goals) > 0)
+    .sort((a, b) => (b.goals || 0) - (a.goals || 0));
 
     const topAssists = [...players]
-        .sort((a, b) => (b.assists || 0) - (a.assists || 0));
+    .filter(player => Number(player.assists) > 0)
+    .sort((a, b) => (b.assists || 0) - (a.assists || 0));
+
+    const positionGroups = [
+    { name: "GOALKEEPERS", label: "GK", positions: ["GK"] },
+    { name: "DEFENDERS", label: "DF", positions: ["CB", "LB", "RB", "LWB", "RWB"] },
+    { name: "MIDFIELDERS", label: "MF", positions: ["CDM", "CM", "CAM", "LM", "RM"] },
+    { name: "FORWARDS", label: "FW", positions: ["LW", "RW", "ST", "CF"] }
+];
+
+const groupedPlayerHTML = `
+    <div class="season-position-grid">
+        ${positionGroups.map(group => {
+            const groupPlayers = players
+                .map((player, index) => ({ player, index }))
+                .filter(item =>
+                    group.positions.includes(
+                        String(item.player.position || "").toUpperCase()
+                    )
+                );
+
+            return `
+                <section class="season-position-column">
+                    <h3 class="season-position-heading">
+                        ${group.label}
+                        <span>${groupPlayers.length} PLAYERS</span>
+                    </h3>
+
+                    <div class="season-position-players">
+                        ${groupPlayers.length === 0
+                            ? `<p class="empty-history">選手なし</p>`
+                            : groupPlayers.map(({ player, index }) => `
+                                <div class="season-player-card">
+                                    <strong>${escapeHTML(player.name)}</strong>
+                                    <span>${escapeHTML(player.position || "--")}</span>
+                                    <div>
+                                        出場 ${Number(player.appearances) || 0}
+                                        ／ G ${Number(player.goals) || 0}
+                                        ／ A ${Number(player.assists) || 0}
+                                    </div>
+                                    <div class="season-player-actions">
+                                        <button class="secondary-btn" data-edit-player="${index}">編集</button>
+                                        <button class="danger-btn" data-delete-player="${index}">削除</button>
+                                    </div>
+                                </div>
+                            `).join("")
+                        }
+                    </div>
+                </section>
+            `;
+        }).join("")}
+    </div>
+`;
+const otherPlayers = players
+    .map((player, playerIndex) => ({ player, playerIndex }))
+    .filter(item => !positionGroups.some(group =>
+        group.positions.includes(
+            String(item.player.position || "").toUpperCase()
+        )
+    ));
+
+const otherPlayersHTML = otherPlayers.length ? `
+    <div class="season-position-group">
+        <div class="position-group-header">
+            <span class="position-group-name">OTHER POSITIONS</span>
+            <span class="position-group-count">
+                OTHER / ${otherPlayers.length} PLAYERS
+            </span>
+        </div>
+        <div class="season-position-players">
+            ${otherPlayers.map(({ player, playerIndex }) => `
+                <div class="season-player-card">
+                    <h4>${escapeHTML(player.name)}</h4>
+                    <p>出場：${player.appearances || 0}試合</p>
+                    <p>ゴール：${player.goals || 0}</p>
+                    <p>アシスト：${player.assists || 0}</p>
+                    <p>クリーンシート：${player.cleanSheets || 0}</p>
+                    <p>評価：${player.mvps || 0}</p>
+                    <button class="secondary-btn"
+                        data-edit-player="${playerIndex}">編集</button>
+                    <button class="danger-btn"
+                        data-delete-player="${playerIndex}">削除</button>
+                </div>
+            `).join("")}
+        </div>
+    </div>
+` : "";
 
     container.innerHTML = `
         <button class="secondary-btn" id="back-season-stats">
             ← 一覧に戻る
         </button>
 
-        <h3>${escapeHTML(season.name)}</h3>
+        <div class="season-player-header">
+            <h3>${escapeHTML(season.name)}</h3>
+            <button class="secondary-btn" id="edit-season-result">
+                ✎ 試合結果を編集
+            </button>
+        </div>
 
         <div class="season-summary">
             <p>試合数：${Number(season.matches) || 0}</p>
@@ -4068,6 +4551,17 @@ function showSeasonStatsDetail(index) {
             </p>
             <p>リーグ順位：${season.position || "未入力"}位</p>
             <p>タイトル：${escapeHTML(season.titles || "なし")}</p>
+                    <div class="season-mvp-card">
+            <div class="season-mvp-icon">🏆</div>
+            <div class="season-mvp-info">
+                <span class="season-mvp-label">SEASON MVP</span>
+                <h3>${escapeHTML(season.mvpPlayerName || "未選出")}</h3>
+                <p>${escapeHTML(season.mvpComment || "今シーズンのMVPを選出しよう")}</p>
+            </div>
+            <button class="primary-btn" id="edit-season-mvp">
+                ${season.mvpPlayerName ? "MVPを変更" : "MVPを選出"}
+            </button>
+        </div>
         </div>
 
         <div class="season-player-header">
@@ -4077,29 +4571,10 @@ function showSeasonStatsDetail(index) {
             </button>
         </div>
 
-        <div class="season-player-list">
+                <div class="season-player-list">
             ${players.length === 0
                 ? `<p class="empty-history">選手成績はまだ登録されていません。</p>`
-                : players.map((player, playerIndex) => `
-                    <div class="season-player-card">
-                        <h4>${escapeHTML(player.name)}</h4>
-                        <p>出場：${player.appearances || 0}試合</p>
-                        <p>ゴール：${player.goals || 0}</p>
-                        <p>アシスト：${player.assists || 0}</p>
-                        <p>クリーンシート：${player.cleanSheets || 0}</p>
-                        <p>評価：${player.mvps || 0}</p>
-
-                        <button class="secondary-btn"
-                            data-edit-player="${playerIndex}">
-                            編集
-                        </button>
-
-                        <button class="danger-btn"
-                            data-delete-player="${playerIndex}">
-                            削除
-                        </button>
-                    </div>
-                `).join("")
+                : groupedPlayerHTML + otherPlayersHTML
             }
         </div>
 
@@ -4131,6 +4606,9 @@ function showSeasonStatsDetail(index) {
     document.getElementById("back-season-stats")
         .addEventListener("click", renderSeasonStats);
 
+    document.getElementById("edit-season-result")
+        .addEventListener("click", () => openSeasonResultEditForm(index));
+
     document.getElementById("add-player-season-stats")
         .addEventListener("click", () => openPlayerSeasonStatsForm(index));
 
@@ -4144,6 +4622,10 @@ function showSeasonStatsDetail(index) {
             });
         });
 
+            document.getElementById("edit-season-mvp")
+        ?.addEventListener("click", () => {
+            openSeasonMVPForm(index);
+        });
     container.querySelectorAll("[data-delete-player]")
         .forEach(button => {
             button.addEventListener("click", () => {
@@ -4152,6 +4634,184 @@ function showSeasonStatsDetail(index) {
                     Number(button.dataset.deletePlayer)
                 );
             });
+        });
+}
+function openSeasonMVPForm(seasonIndex) {
+    const seasons = loadSeasonStats();
+    const season = seasons[seasonIndex];
+
+    if (!season) return;
+
+    const players = Array.isArray(season.players)
+        ? season.players
+        : [];
+
+    if (players.length === 0) {
+        alert("先に選手成績を登録してください。");
+        return;
+    }
+
+    const playerOptions = players.map((player, index) => `
+        <option value="${index}"
+            ${season.mvpPlayerId === player.id ? "selected" : ""}>
+            ${escapeHTML(player.name)}
+        </option>
+    `).join("");
+
+    const container = document.getElementById("season-stats-content");
+
+    container.innerHTML = `
+        <button class="secondary-btn" id="cancel-season-mvp">
+            ← 戻る
+        </button>
+
+        <div class="season-mvp-form">
+            <h2>🏆 シーズンMVP選出</h2>
+            <p>${escapeHTML(season.name)} の最優秀選手を選ぼう。</p>
+
+            <label for="season-mvp-player">MVP選手</label>
+            <select id="season-mvp-player">
+                ${playerOptions}
+            </select>
+
+            <label for="season-mvp-comment">選出理由・コメント</label>
+            <textarea id="season-mvp-comment"
+                placeholder="例：チーム最多得点で優勝に貢献！">${escapeHTML(season.mvpComment || "")}</textarea>
+
+            <button class="primary-btn" id="save-season-mvp">
+                MVPを保存
+            </button>
+        </div>
+    `;
+
+    document.getElementById("cancel-season-mvp")
+        .addEventListener("click", () => showSeasonStatsDetail(seasonIndex));
+
+    document.getElementById("save-season-mvp")
+        .addEventListener("click", () => {
+            const selectedIndex = Number(
+                document.getElementById("season-mvp-player").value
+            );
+
+            const selectedPlayer = players[selectedIndex];
+
+            if (!selectedPlayer) {
+                alert("MVP選手を選択してください。");
+                return;
+            }
+
+            season.mvpPlayerId = selectedPlayer.id || null;
+            season.mvpPlayerName = selectedPlayer.name;
+            season.mvpComment = document
+                .getElementById("season-mvp-comment")
+                .value.trim();
+
+            saveSeasonStats(seasons);
+            showSeasonStatsDetail(seasonIndex);
+
+            alert("シーズンMVPを保存しました！");
+        });
+}
+
+
+// 試合結果編集
+function openSeasonResultEditForm(index) {
+    const seasons = loadSeasonStats();
+    const season = seasons[index];
+    const container = document.getElementById("season-stats-content");
+
+    if (!season || !container) return;
+
+    container.innerHTML = `
+        <div class="season-stats-form">
+            <h3>試合結果を編集</h3>
+
+            <label>シーズン名</label>
+            <input id="edit-season-name"
+                value="${escapeHTML(season.name || "")}">
+
+            <label>試合数</label>
+            <input id="edit-season-matches" type="number" min="0"
+                value="${Number(season.matches) || 0}">
+
+            <label>勝利数</label>
+            <input id="edit-season-wins" type="number" min="0"
+                value="${Number(season.wins) || 0}">
+
+            <label>引き分け数</label>
+            <input id="edit-season-draws" type="number" min="0"
+                value="${Number(season.draws) || 0}">
+
+            <label>敗戦数</label>
+            <input id="edit-season-losses" type="number" min="0"
+                value="${Number(season.losses) || 0}">
+
+            <label>総得点</label>
+            <input id="edit-season-goals-for" type="number" min="0"
+                value="${Number(season.goalsFor) || 0}">
+
+            <label>総失点</label>
+            <input id="edit-season-goals-against" type="number" min="0"
+                value="${Number(season.goalsAgainst) || 0}">
+
+            <label>リーグ順位</label>
+            <input id="edit-season-position" type="number" min="1"
+                value="${Number(season.position) || 0}">
+
+            <label>獲得タイトル</label>
+            <input id="edit-season-titles"
+                value="${escapeHTML(season.titles || "")}">
+
+            <div class="form-actions">
+                <button class="secondary-btn" id="cancel-season-result-edit">
+                    戻る
+                </button>
+
+                <button class="primary-btn" id="save-season-result-edit">
+                    保存する
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.getElementById("cancel-season-result-edit")
+        .addEventListener("click", () => showSeasonStatsDetail(index));
+
+    document.getElementById("save-season-result-edit")
+        .addEventListener("click", () => {
+            const name = document.getElementById("edit-season-name")
+                .value.trim();
+
+            if (!name) {
+                alert("シーズン名を入力してください。");
+                return;
+            }
+
+            const matches = Number(document.getElementById("edit-season-matches").value) || 0;
+            const wins = Number(document.getElementById("edit-season-wins").value) || 0;
+            const draws = Number(document.getElementById("edit-season-draws").value) || 0;
+            const losses = Number(document.getElementById("edit-season-losses").value) || 0;
+
+            if (wins + draws + losses !== matches) {
+                alert("試合数と勝利数・引き分け数・敗戦数の合計が一致していません。");
+                return;
+            }
+
+            seasons[index] = {
+                ...season,
+                name,
+                matches,
+                wins,
+                draws,
+                losses,
+                goalsFor: Number(document.getElementById("edit-season-goals-for").value) || 0,
+                goalsAgainst: Number(document.getElementById("edit-season-goals-against").value) || 0,
+                position: Number(document.getElementById("edit-season-position").value) || 0,
+                titles: document.getElementById("edit-season-titles").value.trim()
+            };
+
+            saveSeasonStats(seasons);
+            showSeasonStatsDetail(index);
         });
 }
 
