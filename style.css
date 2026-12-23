@@ -3268,11 +3268,12 @@ label {
     box-shadow: 0 7px 20px rgba(56,189,248,.2);
 }
 
-/* 選手カード一覧 */
+
+/* 選手カード一覧：横幅いっぱい */
 .season-player-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
 }
 
 /* 選手カード */
@@ -4114,12 +4115,568 @@ label {
     text-align: center;
 }
 
+/* POSITION GROUPS */
+.position-group-row td {
+    padding: 0 !important;
+    border-bottom: none !important;
+    background: transparent !important;
+}
+
+.position-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px 12px;
+    margin-top: 12px;
+    border-bottom: 1px solid rgba(216, 181, 106, 0.3);
+}
+
+.position-group-name {
+    color: #d8b56a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.position-group-count {
+    color: #8993a3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.position-group-row:first-child .position-group-header {
+    margin-top: 0;
+}
+/* 試合結果編集ボタン */
+#edit-season-result {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    min-height: 40px;
+    border: 1px solid rgba(216, 181, 106, 0.35);
+    border-radius: 8px;
+    background: rgba(216, 181, 106, 0.08);
+    color: #d8b56a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#edit-season-result:hover {
+    background: rgba(216, 181, 106, 0.16);
+    border-color: #d8b56a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(216, 181, 106, 0.12);
+}
+
+#edit-season-result:active {
+    transform: translateY(0);
+}
+/* 移籍金額サマリー */
+#history-finance-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+@media (max-width: 700px) {
+    #history-finance-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+.history-finance-card {
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.history-finance-label {
+    color: #8993a3;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.history-finance-value {
+    font-size: clamp(18px, 3vw, 25px);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.history-finance-value.acquisition {
+    color: #d8b56a;
+}
+
+.history-finance-value.sales {
+    color: #38bdf8;
+}
+
+@media (max-width: 600px) {
+    #history-finance-summary {
+        gap: 10px;
+    }
+
+    .history-finance-card {
+        padding: 14px;
+    }
+}
+/* シーズン別・移籍履歴グループ */
+.history-group {
+    margin-bottom: 28px;
+}
+
+.history-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-group-header h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.history-group-header span {
+    color: #d8b56a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.history-group-list {
+    display: grid;
+    gap: 12px;
+}
+/* 選手通算成績 */
+.player-career-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin-top: 7px;
+    color: #aeb8c8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.player-career-stats span {
+    white-space: nowrap;
+}
+
+.player-career-stats span:nth-child(2),
+.player-career-stats span:nth-child(3) {
+    color: #d8b56a;
+}
+/* マイクラブ：選手名を強調 */
+.player-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+}
+/* ユース出身タグ */
+.youth-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    margin-left: 7px;
+    border-radius: 4px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    vertical-align: middle;
+}
+/* ユース出身チェックボックスのレイアウト修正 */
+.youth-field {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+}
+
+.youth-field .youth-checkbox {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 0 !important;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.youth-field .youth-checkbox input[type="checkbox"] {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px;
+    margin: 0 !important;
+    padding: 0 !important;
+    accent-color: #b5f34a;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.youth-field .youth-checkbox span {
+    margin: 0;
+}
+
+.youth-field .youth-tag {
+    margin-left: 0;
+}
+/* ========================================
+   SEASON MVP
+======================================== */
+
+.season-mvp-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    margin: 24px 0;
+    background: linear-gradient(
+        135deg,
+        rgba(245, 158, 11, 0.14),
+        rgba(30, 41, 59, 0.8)
+    );
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 14px;
+}
+
+.season-mvp-icon {
+    font-size: 42px;
+    flex-shrink: 0;
+}
+
+.season-mvp-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.season-mvp-label {
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.season-mvp-info h3 {
+    margin: 6px 0;
+    font-size: 22px;
+    color: var(--text);
+}
+
+.season-mvp-info p {
+    margin: 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 13px;
+}
+
+.season-mvp-form {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 28px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.season-mvp-form h2 {
+    margin-top: 0;
+    color: #fbbf24;
+}
+
+.season-mvp-form label {
+    display: block;
+    margin: 20px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.season-mvp-form select,
+.season-mvp-form textarea {
+    width: 100%;
+    padding: 12px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.season-mvp-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.season-mvp-form button {
+    margin-top: 22px;
+}
+
+@media (max-width: 600px) {
+    .season-mvp-card {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .season-mvp-card button {
+        width: 100%;
+    }
+}
+/* MVPボタンをシーズン成績ボタンと統一 */
+.season-mvp-card .primary-btn,
+.season-mvp-form .primary-btn {
+    color: #071521 !important;
+    background: linear-gradient(135deg, #7dd3fc, #38bdf8) !important;
+    border: 1px solid #7dd3fc !important;
+    box-shadow: 0 4px 15px rgba(56, 189, 248, .16) !important;
+}
+/* ========================================
+   SEASON MVP FORM 改善
+======================================== */
+
+.season-mvp-form label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.season-mvp-form select,
+.season-mvp-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    color: #f1f5f9 !important;
+    background: #111827 !important;
+    border: 1px solid #334155 !important;
+    border-radius: 9px;
+    padding: 14px 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.season-mvp-form select {
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.season-mvp-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.season-mvp-form textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+.season-mvp-form select:focus,
+.season-mvp-form textarea:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+}
+
+/* 保存ボタン */
+.season-mvp-form #save-season-mvp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    min-height: 44px;
+    padding: 12px 24px;
+    color: #071521 !important;
+    background: linear-gradient(135deg, #7dd3fc, #38bdf8) !important;
+    border: 1px solid #7dd3fc !important;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(56, 189, 248, .16);
+    transition: .2s ease;
+}
+
+.season-mvp-form #save-season-mvp:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+/* MVP画面の戻る・選出ボタン */
+#cancel-season-mvp,
+#back-season-stats,
+#edit-season-mvp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 20px;
+    color: #071521 !important;
+    background: linear-gradient(135deg, #7dd3fc, #38bdf8) !important;
+    border: 1px solid #7dd3fc !important;
+    border-radius: 8px !important;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+#cancel-season-mvp:hover,
+#back-season-stats:hover,
+#edit-season-mvp:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+/* ========================================
+   ALL-TIME SEASON MVP HISTORY
+======================================== */
+
+.season-mvp-history {
+    margin: 25px 0 30px;
+    padding: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.season-mvp-history-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.season-mvp-history-header > span {
+    font-size: 25px;
+}
+
+.season-mvp-history-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.season-mvp-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.season-mvp-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 17px;
+    background: rgba(15, 23, 42, .55);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.season-mvp-history-item strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 15px;
+}
+
+.season-mvp-history-item p {
+    margin: 6px 0 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 12px;
+}
+
+.season-mvp-history-season {
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.season-mvp-count {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, .1);
+    border: 1px solid rgba(245, 158, 11, .25);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    .season-mvp-history-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
 
 
+/* シーズン成績：ポジション別選手一覧 */
+.season-position-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+}
 
+.season-position-column {
+    width: 100%;
+    min-width: 0;
+}
 
+.season-position-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+}
 
+.season-position-players {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
 
+.season-position-players .season-player-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 150px;
+    padding: 18px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1000px) {
+    .season-position-players {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .season-position-players {
+        grid-template-columns: 1fr;
+    }
+}
+/* シーズン成績画面を横幅いっぱいに広げる */
+.main-content > #season-stats-screen {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
 
 
     
