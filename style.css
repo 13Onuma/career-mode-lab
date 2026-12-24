@@ -3268,7 +3268,7 @@ label {
     box-shadow: 0 7px 20px rgba(56,189,248,.2);
 }
 
-
+/* 選手カード一覧 */
 /* 選手カード一覧：横幅いっぱい */
 .season-player-list {
     display: block !important;
@@ -4677,6 +4677,31 @@ label {
     margin-left: 0;
     margin-right: 0;
 }
+.history-edit-area {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    position: relative;
+    z-index: 5;
+}
 
+.history-edit-button {
+    padding: 9px 16px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: 0.2s ease;
+}
+
+.history-edit-button:hover {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+}
 
     
